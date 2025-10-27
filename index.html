@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdn.moengage.com/inapp/html-template5/assets/css/style.css">
+
+  <!-- Custom Font -->
+  <style>
+    @font-face {
+      font-family: 'CustomFont';
+      src: url('https://db.onlinewebfonts.com/t/a85976799f11330f194b1dc04c954666.ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+    }
+
+    body, h2, h4, p, button, code {
+      font-family: 'CustomFont', sans-serif !important;
+    }
+
+    /* Remove background */
+    .main::before {
+      background: none !important;
+      content: none !important;
+    }
+
+    /* Animated food background */
+    .main {
+      background: url("https://i.postimg.cc/FzZZNDDp/Food-inspired-pixel-202510131411.gif") no-repeat center center;
+      background-size: cover;
+      border-radius: 20px;
+      box-shadow: 0 4px 25px rgba(0, 0, 0, 0.1);
+      position: relative;
+    }
+
+    h2, h4, p {
+      color: #ff9000;
+    }
+
+    h2 {
+      background: rgba(255, 144, 0, 0.9);
+      border: 2px solid #ffffff;
+      border-radius: 12px;
+      padding: 12px 20px;
+      margin: 5px auto 10px auto;
+      display: inline-block;
+      box-shadow: 0 2px 8px rgba(255, 144, 0, 0.4);
+      backdrop-filter: blur(5px);
+      color: #F4E4BC;
+    }
+
+    .winning-screen p:first-child {
+      background: rgba(255, 144, 0, 0.9);
+      border: 2px solid #ffffff;
+      border-radius: 12px;
+      padding: 12px 20px;
+      margin: 15px auto;
+      display: inline-block;
+      box-shadow: 0 2px 8px rgba(255, 144, 0, 0.4);
+      backdrop-filter: blur(5px);
+      color: #F4E4BC;
+      font-weight: bold;
+    }
+
+    .winning-screen p span {
+      font-family: 'CustomFont', sans-serif !important;
+    }
+
+    .loosing-screen p {
+      background: rgba(255, 144, 0, 0.9);
+      border: 2px solid #ffffff;
+      border-radius: 12px;
+      padding: 12px 20px;
+      margin: 15px auto;
+      display: inline-block;
+      box-shadow: 0 2px 8px rgba(255, 144, 0, 0.4);
+      backdrop-filter: blur(5px);
+      color: #F4E4BC;
+      font-weight: bold;
+    }
+
+    code {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 144, 0, 0.9);
+      border: 2px solid #ffffff;
+      border-radius: 16px;
+      padding: 16px 24px;
+      margin: 20px auto;
+      max-width: 280px;
+      box-shadow: 0 2px 8px rgba(255, 144, 0, 0.4);
+      backdrop-filter: blur(5px);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    code p {
+      font-family: 'Courier New', monospace !important;
+      font-size: 20px !important;
+      font-weight: bold !important;
+      color: #ecf0f1 !important;
+      margin: 0 !important;
+    }
+
+    code img {
+      width: 24px;
+      height: 24px;
+      margin-left: 16px;
+      filter: brightness(0) invert(1);
+      transition: all 0.3s ease;
+    }
+
+    .button {
+      background-color: #ff9000;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 20px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 25px;
+      right: 10px;
+      width: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 1051;
+      transition: all 0.2s ease;
+      margin-top: 45px;
+    }
+
+  </style>
+
+  <title>Spin The Wheel - World Food Day</title>
+</head>
+
+<body>
+  <dialog open class="main">
+    <img src="https://cdn.moengage.com/inapp/html-template5/assets/img/close.png" alt="close" id="close-btn"
+      class='close-btn'
+      onclick="moengage.trackDismiss('close-btn'); moengage.dismissMessage();">
+
+    <!-- Wheel Screen -->
+    <div class="wheel-screen">
+      <h2>يوم الأكل العالمي</h2> 
+      <div id="wheel"></div>
+      <p></p>
+    </div>
+
+    <!-- Winning Screen -->
+    <div class="winning-screen">
+      <p>مبروك! لقد ربحت <span></span> بحد اقصى 20 رس</p>
+      <code>
+        <p></p> 
+        <img src="https://cdn.moengage.com/inapp/html-template5/assets/img/copy-code-icon.svg" 
+          alt="copy-code" onclick="copyCode();moengage.trackEvent('MOE_RESPONSE_SUBMITTED',{coupon_code: document.querySelector('code').innerText},{},{},false,true); moengage.setUserAttribute('coupon_code', document.querySelector('code').innerText)">
+        <span>✓</span>
+      </code>
+    </div>
+
+    <!-- Losing Screen -->
+    <div class="loosing-screen">
+      <p>جرّب حظّك المرة الجاية</p>
+    </div>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@3" charset="utf-8"></script>
+  <script>
+    var DATA = [
+      { "id": 1, "weightage": 30, "label": "30% خصم", "code": "FD30", "win": "yes", "color": "#ff6b6b" },
+      { "id": 2, "weightage": 80, "label": "10% خصم", "code": "FD10", "win": "yes", "color": "#ffffff" },
+      { "id": 3, "weightage": 70, "label": "15% خصم", "code": "FD15", "win": "yes", "color": "#ff9000" },
+      { "id": 4, "weightage": 90, "label": "20% خصم", "code": "FD20", "win": "yes", "color": "#ffd8a6" },
+      { "id": 5, "weightage": 20, "label": "الله يعوض", "code": "", "win": "no", "color": "#8B4513" }
+    ];
+
+    // Mock MoEngage functions
+    window.moengage = {
+      trackDismiss: function(id) { console.log('Track dismiss:', id); },
+      dismissMessage: function() { console.log('Dismiss message'); },
+      trackEvent: function() { console.log('Track event'); },
+      setUserAttribute: function() { console.log('Set user attribute'); },
+      openRichLanding: function(url) { window.open(url, '_blank'); },
+      trackClick: function(id) { console.log('Track click:', id); }
+    };
+
+    // Copy code
+    function copyCode() {
+      const code = document.querySelector('code p').innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        const checkmark = document.querySelector('code span');
+        checkmark.style.display = 'inline';
+        setTimeout(() => {
+          checkmark.style.display = 'none';
+        }, 2000);
+      });
+    }
+    
+    var padding = { top: 50, right: 0, bottom: 0, left: 0 },
+    w = 300 - padding.left - padding.right,
+    h = 300 - padding.top - padding.bottom,
+    r = Math.min(w, h) / 2,
+    rotation = 0,
+    oldrotation = 0,
+    picked = 100000,
+    oldpick = [],
+    color = d3.scale.category20();
+var svg = d3.select('#wheel').append("svg").data([DATA]);
+var container = svg.append("g").attr("class", "chartholder").attr("transform", "translate(" + (w / 2 + padding.left) + "," + (h / 2 + padding.top) + ")");
+var vis = container.append("g");
+var pie = d3.layout.pie().sort(null).value(function (d) { return 1; });
+var arc = d3.svg.arc().outerRadius(r);
+var arcs = vis.selectAll("g.slice").data(pie).enter().append("g").attr("class", "slice");
+arcs.append("path").attr("fill", function (d, i) { return d.data.color; }).attr("stroke", "white").attr("stroke-width", "4").attr("d", function (d) { return arc(d); });
+arcs.append("text").attr("transform", function (d) {
+    d.innerRadius = 0;
+    d.outerRadius = r;
+    d.angle = (d.startAngle + d.endAngle) / 2;
+    return "rotate(" + (d.angle * 180 / Math.PI - 90) + ")translate(" + (d.outerRadius - 30) + ")";
+}).attr("text-anchor", "end").text(function (d, i) {
+    return DATA[i].label;
+}).style({ "fill": "#000000", "font-size": "12px" });
+container.on("click", spin);
+
+function spin(d) {
+    container.on("click", null);
+    if (oldpick.length == DATA.length) {
+        console.log("done");
+        container.on("click", null);
+        return;
+    }
+    var weightedObj = {};
+    for (var i = 0; i < DATA.length; i++) {
+        weightedObj[i] = DATA[i].weightage;
+    }
+    var rand012 = weightedRand(weightedObj);
+    var ps = 360 / DATA.length,
+        pieslice = Math.round(1440 / DATA.length),
+        rng = Math.floor((Math.random() * 1440) + 360);
+    rotation = 1440 + (ps * (DATA.length - Number(rand012())))
+    picked = Math.round(DATA.length - (rotation % 360) / ps);
+    picked = picked >= DATA.length ? (picked % DATA.length) : picked;
+    if (oldpick.indexOf(picked) !== -1) {
+        d3.select(this).call(spin);
+        return;
+    } else {
+        oldpick.push(picked);
+    }
+    rotation += 90 - Math.round(ps / 2);
+    vis.transition().duration(3000).attrTween("transform", rotTween)
+        .each("end", function () {
+            document.querySelector("span").innerText = DATA[picked].label;
+            document.querySelector("code > p").innerText = DATA[picked].code;
+            // add hide class to screen 1st
+            document.querySelector(".wheel-screen").classList.add("hide");
+            // show the next page
+            if (DATA[picked].win === "yes") {
+                               moengage.trackEvent("spin_wheel_won", { 
+            promo: DATA[picked].code 
+          });
+                document.querySelector(".winning-screen").classList.add("show");
+            } else {
+                document.querySelector(".loosing-screen").classList.add("show");
+            }
+            /* Comment the below line for restrict spin to sngle time */
+            // container.on("click", spin);
+        });
+}
+let closeButton = document.querySelector("dialog > img")
+// Form close button closes the dialog box
+closeButton.addEventListener("click", () => {
+    document.querySelector("dialog").close();
+});
+
+//make arrow
+svg.append("g").attr("transform", "translate(" + (w + padding.left + padding.right - 15) + "," + ((h / 2) + padding.top) + ")").append("path").attr("d", "M-" + (r * .25) + ",0L0," + (r * .15) + "L0,-" + (r * .18) + "Z").style({ "fill": "#EF233C", "filter": "drop-shadow(0px 4px 4px rgba(0, 0, 0, 0.25))" });
+
+//draw spin circle
+container.append("circle").attr("cx", 0).attr("cy", 0).attr("r", 21).style({ "fill": "#EF233C", "cursor": "pointer", "filter": "drop-shadow(2px 2px 2px rgba(0, 0, 0, 0.25))" });
+//spin text
+container.append("text").attr("x", 0).attr("y", 4).attr("text-anchor", "middle").text("SPIN").style({ "fill": "#ffffff", "font-size": "10px", "cursor": "pointer" }).on("click", spin);
+
+function rotTween() {
+    var i = d3.interpolate(oldrotation % 360, rotation);
+    return function (t) {
+        return "rotate(" + i(t) + ")";
+    };
+}
+
+// const e = document.querySelector(".wheel-screen");
+// e.addEventListener("animationend", (ev) => {
+//     console.log('eee', e)
+//     if (ev.type === "animationend") {
+//         e.style.display = "none";
+//     }
+// }, false);
+
+
+// This function weightedRand() is returning the array of max weightage nnumber.
+function weightedRand(spec) {
+    var i, j, table = [];
+    for (i in spec) {
+        for (j = 0; j < spec[i] * 10; j++) {
+            table.push(i);
+        }
+    }
+    return function () {
+        return table[Math.floor(Math.random() * table.length)];
+    }
+}
+
+async function copyCode() {
+    // Get the text field
+    var copyText = document.querySelector("code");
+    try {
+        // await navigator.clipboard.writeText(copyText.innerText);
+        await moengage.copyText((copyText.innerText || '').trim(), "Code copied");
+        document.querySelector("code img").style.display = "none";
+        document.querySelector("code span").style.display = "inline-block";
+        console.log('Content copied to clipboard');
+    } catch (err) {
+        console.error('Failed to copy: ', err);
+    }
+}
+  </script>
+
+</body>
+</html>
